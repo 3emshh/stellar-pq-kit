@@ -22,7 +22,9 @@ const key = (scheme: Scheme, seed = 1) => generateKey(scheme, { seed: new Uint8A
 const scAddress = (address: string) => Address.fromString(address).toScAddress();
 
 /** An auth entry for `ACCOUNT`, with `TOKEN.transfer(ACCOUNT, RECIPIENT, 1000)` as the root. */
-function transferEntry(opts: { expiration?: number; v2?: boolean; root?: xdr.InvokeContractArgs } = {}) {
+function transferEntry(
+  opts: { expiration?: number; v2?: boolean; delegates?: boolean; root?: xdr.InvokeContractArgs } = {},
+) {
   const credentials = new xdr.SorobanAddressCredentials({
     address: scAddress(ACCOUNT),
     nonce: 42n,
@@ -41,9 +43,13 @@ function transferEntry(opts: { expiration?: number; v2?: boolean; root?: xdr.Inv
       ],
     });
   return new xdr.SorobanAuthorizationEntry({
-    credentials: opts.v2
-      ? xdr.SorobanCredentials.sorobanCredentialsAddressV2(credentials)
-      : xdr.SorobanCredentials.sorobanCredentialsAddress(credentials),
+    credentials: opts.delegates
+      ? xdr.SorobanCredentials.sorobanCredentialsAddressWithDelegates(
+          new xdr.SorobanAddressCredentialsWithDelegates({ addressCredentials: credentials, delegates: [] }),
+        )
+      : opts.v2
+        ? xdr.SorobanCredentials.sorobanCredentialsAddressV2(credentials)
+        : xdr.SorobanCredentials.sorobanCredentialsAddress(credentials),
     rootInvocation: new xdr.SorobanAuthorizedInvocation({
       function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(root),
       subInvocations: [],
@@ -286,16 +292,37 @@ test('a smart-account mutation is refused by smart-account-kit, and the error re
   assert.equal(counter.calls, 0);
 });
 
-test('a bound signer refuses a digest other than the expected one', async () => {
-  // A key whose publicKey getter changes the context rule ids after the
-  // expected digest was computed, so smart-account-kit asks for another digest.
+test('a change to contextRuleIds during the call does not change what is signed', async () => {
+  // A key whose publicKey getter changes the caller's array after the call
+  // started.
   const inner = key('ml-dsa-44');
   const contextRuleIds = [0];
-  let calls = 0;
   const sneaky: SigningKey = {
     scheme: inner.scheme,
     get publicKey() {
       contextRuleIds.push(9);
+      return inner.publicKey;
+    },
+    sign: (message, context, opts) => inner.sign(message, context, opts),
+  };
+  const entry = transferEntry();
+  const payload = payloadOf(await signOzEntry(entry, [sneaky], options(contextRuleIds)));
+  assert.deepEqual(contextRuleIds, [0, 9]);
+  assert.deepEqual(payload.contextRuleIds, [0]);
+  assert.deepEqual(verifyMlDsa(payload.signers, expectedDigest(entry, [0])), ['ml-dsa-44']);
+});
+
+test('a bound signer refuses a digest other than the expected one', async () => {
+  // A key whose publicKey getter changes the entry's nonce after the expected
+  // digest was computed, so smart-account-kit asks for another digest.
+  const entry = transferEntry();
+  const inner = key('ml-dsa-44');
+  let calls = 0;
+  const sneaky: SigningKey = {
+    scheme: inner.scheme,
+    get publicKey() {
+      assert.equal(entry.credentials.type, 'sorobanCredentialsAddress');
+      (entry.credentials.address as { nonce: bigint }).nonce = 43n;
       return inner.publicKey;
     },
     sign: (message, context, opts) => {
@@ -303,9 +330,132 @@ test('a bound signer refuses a digest other than the expected one', async () => 
       return inner.sign(message, context, opts);
     },
   };
-  await assert.rejects(signOzEntry(transferEntry(), [sneaky], options(contextRuleIds)), {
+  await assert.rejects(signOzEntry(entry, [sneaky], options()), {
     message: 'refusing to sign a digest other than the one computed for this entry',
   });
-  assert.deepEqual(contextRuleIds, [0, 9]);
+  assert.equal(entry.credentials.type === 'sorobanCredentialsAddress' && entry.credentials.address.nonce, 43n);
   assert.equal(calls, 0);
+});
+
+test('a signature that does not verify over the auth digest is refused before it is encoded', async () => {
+  const entry = transferEntry();
+  const honest = key('ml-dsa-65');
+  const other = key('ml-dsa-65', 2);
+  const keyData = toHex(nidoV1.keyData(honest.publicKey));
+  const liars: [string, SigningKey['sign']][] = [
+    ['another key', (message, context) => other.sign(message, context)],
+    ['another context', (message) => honest.sign(message, new TextEncoder().encode('other-context'))],
+    ['another message', (message, context) => honest.sign(message.map((b) => b ^ 1), context)],
+    ['a truncated signature', (message, context) => honest.sign(message, context).subarray(1)],
+  ];
+  for (const [name, sign] of liars) {
+    const liar: SigningKey = { scheme: honest.scheme, publicKey: honest.publicKey, sign };
+    await assert.rejects(
+      signOzEntry(entry, [liar], options()),
+      { message: `the signature of the key with key_data ${keyData} does not verify over the auth digest` },
+      name,
+    );
+  }
+});
+
+test('sign gets a copy of the digest and the context', async () => {
+  const entry = transferEntry();
+  const inner = key('ml-dsa-44');
+  const clobbering: SigningKey = {
+    scheme: inner.scheme,
+    publicKey: inner.publicKey,
+    sign: (message, context) => {
+      const signature = inner.sign(message, context);
+      message.fill(0);
+      context.fill(0);
+      return signature;
+    },
+  };
+  const payload = payloadOf(await signOzEntry(entry, [clobbering], options()));
+  assert.deepEqual(verifyMlDsa(payload.signers, expectedDigest(entry, [0])), ['ml-dsa-44']);
+});
+
+test('an entry that is neither a string nor a SorobanAuthorizationEntry of this SDK is refused', async () => {
+  const entry = transferEntry();
+  // Looks like an entry and encodes one, but is not an instance of the class.
+  const foreign = { credentials: entry.credentials, rootInvocation: entry.rootInvocation, toXdr: () => entry.toXdr() };
+  for (const value of [foreign, null, 42]) {
+    const { key: k, counter } = counted(key('ml-dsa-44'));
+    await assert.rejects(signOzEntry(value as unknown as xdr.SorobanAuthorizationEntry, [k], options()), {
+      name: 'TypeError',
+      message: 'entry must be a base64 XDR string or a SorobanAuthorizationEntry of @stellar/stellar-sdk 17',
+    });
+    assert.equal(counter.calls, 0);
+  }
+});
+
+test('a call without ML-DSA keys is refused before approve', async () => {
+  let approveCalls = 0;
+  const approve = () => {
+    approveCalls += 1;
+    return true;
+  };
+  await assert.rejects(signOzEntry(transferEntry(), [], { ...options(), approve }), {
+    message: 'at least one ML-DSA key is required',
+  });
+  assert.equal(approveCalls, 0);
+});
+
+test('a key whose scheme does not match its public key is refused', async () => {
+  const cases: [Scheme, Scheme][] = [
+    ['ml-dsa-65', 'ml-dsa-44'],
+    ['ml-dsa-44', 'ml-dsa-87'],
+  ];
+  for (const [claimed, actual] of cases) {
+    const { key: k, counter } = counted(key(actual));
+    const mislabeled: SigningKey = { scheme: claimed, publicKey: k.publicKey, sign: k.sign };
+    await assert.rejects(signOzEntry(transferEntry(), [mislabeled], options()), {
+      message: `a key has the scheme ${claimed} but a ${actual} public key`,
+    });
+    assert.equal(counter.calls, 0);
+  }
+});
+
+test('the expiration of a V2 entry is read and checked', async () => {
+  const { expiration: _omit, ...noExpiration } = options();
+  const entry = transferEntry({ v2: true, expiration: 500 });
+  const payload = payloadOf(await signOzEntry(entry, [key('ml-dsa-44')], noExpiration));
+  assert.equal(payload.expiration, 500);
+  assert.deepEqual(verifyMlDsa(payload.signers, expectedDigest(entry, [0], 500)), ['ml-dsa-44']);
+  await assert.rejects(signOzEntry(entry, [key('ml-dsa-44')], { ...noExpiration, expiration: 600 }), {
+    message: "expiration 600 differs from the entry's signatureExpirationLedger 500",
+  });
+});
+
+test('the expiration of an entry with delegates is read, and smart-account-kit refuses to sign it', async () => {
+  const { expiration: _omit, ...noExpiration } = options();
+  const entry = transferEntry({ delegates: true, expiration: 777 });
+  const { key: k, counter } = counted(key('ml-dsa-44'));
+  await assert.rejects(signOzEntry(entry, [k], { ...noExpiration, expiration: 600 }), {
+    message: "expiration 600 differs from the entry's signatureExpirationLedger 777",
+  });
+  // Without an expiration in the options, 777 from the entry passes the check
+  // here, and smart-account-kit refuses the credentials type.
+  await assert.rejects(signOzEntry(entry, [k], noExpiration), {
+    name: 'ValidationError',
+    message: 'ADDRESS_WITH_DELEGATES auth entries are not supported by sign-only signing yet',
+  });
+  assert.equal(counter.calls, 0);
+});
+
+test('signing a partially signed entry keeps its expiration and existing signatures', async () => {
+  const { expiration: _omit, ...noExpiration } = options();
+  const entry = transferEntry();
+  const first = await signOzEntry(entry.toXdr('base64'), [key('ml-dsa-44')], options());
+  const second = await signOzEntry(first, [key('ml-dsa-87')], noExpiration);
+  const decoded = xdr.SorobanAuthorizationEntry.fromXdr(second, 'base64');
+  const payload = payloadOf(decoded);
+  assert.equal(payload.expiration, EXPIRATION);
+  assert.deepEqual(payload.contextRuleIds, [0]);
+  assert.equal(payload.signers.length, 2);
+  assert.deepEqual(verifyMlDsa(payload.signers, expectedDigest(entry, [0])).sort(), ['ml-dsa-44', 'ml-dsa-87']);
+  // The first signature is the same bytes as before.
+  const firstSigners = payloadOf(xdr.SorobanAuthorizationEntry.fromXdr(first, 'base64')).signers;
+  const kept = payload.signers.find((s) => toHex(s.keyData) === toHex(firstSigners[0]!.keyData));
+  assert.equal(toHex(kept!.signature), toHex(firstSigners[0]!.signature));
 });

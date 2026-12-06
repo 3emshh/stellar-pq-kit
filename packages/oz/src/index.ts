@@ -8,7 +8,7 @@
  * @packageDocumentation
  */
 
-import type { SigningKey } from '@stellar-pq-kit/core';
+import { schemeOfPublicKey, verify, type SigningKey } from '@stellar-pq-kit/core';
 import { nidoV1 } from '@stellar-pq-kit/formats';
 import { SorobanAuthorizationEntry } from '@stellar/stellar-sdk/xdr';
 import {
@@ -25,7 +25,7 @@ export interface SignOzEntryOptions<E extends AuthEntryInput> {
   networkPassphrase: string;
   /** The digest scheme of the smart account's code. Only `preimage-v1` for now. */
   authDigestScheme: 'preimage-v1';
-  /** Context rule ids bound into the auth digest. */
+  /** Context rule ids bound into the auth digest. Read once, at the start of the call. */
   contextRuleIds: number[];
   /**
    * Signature expiration ledger, an integer from 1 to 4294967295. Optional
@@ -48,10 +48,22 @@ const toHex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).pad
 const equalBytes = (a: Uint8Array, b: Uint8Array) =>
   a.length === b.length && a.every((byte, i) => byte === b[i]);
 
+/**
+ * The entry as an object of this SDK. smart-account-kit re-encodes any other
+ * object with its own `toXdr()` on each use, so the expiration read here could
+ * come from other bytes than the ones it signs; such objects are refused.
+ */
+function decodeEntry(entry: AuthEntryInput): SorobanAuthorizationEntry {
+  if (typeof entry === 'string') return SorobanAuthorizationEntry.fromXdr(entry, 'base64');
+  if (entry instanceof SorobanAuthorizationEntry) return entry;
+  throw new TypeError(
+    'entry must be a base64 XDR string or a SorobanAuthorizationEntry of @stellar/stellar-sdk 17',
+  );
+}
+
 /** The non-zero `signatureExpirationLedger` of an address-credential entry, if any. */
-function entryExpiration(entry: AuthEntryInput): number | undefined {
-  const decoded = typeof entry === 'string' ? SorobanAuthorizationEntry.fromXdr(entry, 'base64') : entry;
-  const credentials = decoded.credentials;
+function entryExpiration(entry: SorobanAuthorizationEntry): number | undefined {
+  const credentials = entry.credentials;
   let ledger: number;
   switch (credentials.type) {
     case 'sorobanCredentialsAddress':
@@ -69,7 +81,7 @@ function entryExpiration(entry: AuthEntryInput): number | undefined {
   return ledger === 0 ? undefined : ledger;
 }
 
-function resolveExpiration(entry: AuthEntryInput, requested: number | undefined): number {
+function resolveExpiration(entry: SorobanAuthorizationEntry, requested: number | undefined): number {
   if (requested !== undefined && !(Number.isInteger(requested) && requested >= 1 && requested <= MAX_U32)) {
     throw new RangeError(`expiration must be an integer from 1 to ${MAX_U32}, got ${String(requested)}`);
   }
@@ -87,10 +99,12 @@ function resolveExpiration(entry: AuthEntryInput, requested: number | undefined)
 /**
  * Signs a smart account auth entry with ML-DSA keys and any extra signers, and
  * returns what smart-account-kit's `signAuthEntryWithSigners` returns: a signed
- * copy of the entry, as base64 XDR when `entry` is a string.
+ * copy of the entry, as base64 XDR when `entry` is a string. Existing
+ * signatures in the entry are kept.
  *
  * The ML-DSA signers exist only inside this call, and each signs only the
- * auth digest this function computed from the entry and the options.
+ * auth digest this function computed from the entry and the options. Each
+ * ML-DSA signature is verified over that digest before it is encoded.
  */
 export function signOzEntry(
   entry: SorobanAuthorizationEntry,
@@ -107,15 +121,18 @@ export async function signOzEntry<E extends AuthEntryInput>(
   keys: readonly SigningKey[],
   options: SignOzEntryOptions<E>,
 ): Promise<AuthEntryInput> {
-  const { networkPassphrase, authDigestScheme, contextRuleIds, verifier, extraSigners = [], approve } = options;
+  // A copy, so a change to the caller's array cannot change the digest.
+  const contextRuleIds = [...options.contextRuleIds];
+  const { networkPassphrase, authDigestScheme, verifier, extraSigners = [], approve } = options;
 
+  if (keys.length === 0) throw new Error('at least one ML-DSA key is required');
   if (approve !== undefined && (await approve(entry)) !== true) {
     throw new Error('approve did not return true; nothing was signed');
   }
   if (authDigestScheme !== 'preimage-v1') {
     throw new Error(`authDigestScheme must be preimage-v1, got ${String(authDigestScheme)}`);
   }
-  const expiration = resolveExpiration(entry, options.expiration);
+  const expiration = resolveExpiration(decodeEntry(entry), options.expiration);
   const expected = computeEntryAuthDigest(
     networkPassphrase,
     entry,
@@ -123,21 +140,33 @@ export async function signOzEntry<E extends AuthEntryInput>(
     contextRuleIds,
     authDigestScheme,
   ).authDigest;
+  const context = nidoV1.context;
 
   const seen = new Set<string>();
   const mlDsaSigners = keys.map((key): AuthDigestSigner => {
+    const scheme = key.scheme;
     const publicKey = key.publicKey;
+    if (!nidoV1.schemes.includes(scheme)) throw new Error(`unsupported scheme: ${String(scheme)}`);
+    const publicKeyScheme = schemeOfPublicKey(publicKey);
+    if (publicKeyScheme !== scheme) {
+      throw new Error(`a key has the scheme ${scheme} but a ${publicKeyScheme} public key`);
+    }
     const keyData = nidoV1.keyData(publicKey);
-    if (!nidoV1.schemes.includes(key.scheme)) throw new Error(`unsupported scheme: ${String(key.scheme)}`);
-    if (seen.has(toHex(keyData))) throw new Error(`two keys have the key_data ${toHex(keyData)}`);
-    seen.add(toHex(keyData));
+    const id = toHex(keyData);
+    if (seen.has(id)) throw new Error(`two keys have the key_data ${id}`);
+    seen.add(id);
     return {
       signer: createExternalSigner(verifier, keyData),
       signAuthDigest(digest: Buffer): Buffer {
         if (!equalBytes(digest, expected)) {
           throw new Error('refusing to sign a digest other than the one computed for this entry');
         }
-        return Buffer.from(nidoV1.encodeSigData(publicKey, key.sign(digest, nidoV1.context)));
+        // `sign` gets copies, so it cannot change the bytes verified here.
+        const signature = key.sign(Uint8Array.from(expected), nidoV1.context);
+        if (!verify(scheme, publicKey, expected, signature, context)) {
+          throw new Error(`the signature of the key with key_data ${id} does not verify over the auth digest`);
+        }
+        return Buffer.from(nidoV1.encodeSigData(publicKey, signature));
       },
     };
   });
