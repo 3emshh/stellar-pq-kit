@@ -12,6 +12,7 @@
   "scripts": {
     "build": "tsc --build",
     "test": "tsc --build && npm test --workspaces",
+    "conformance": "stellar contract build --locked && cargo test --locked -- --include-ignored && npm test",
     "fixtures:kit": "node tools/gen-kit-fixtures.mjs",
     "fixtures:oz-digest": "node tools/gen-oz-digest-fixtures.mjs"
   },
