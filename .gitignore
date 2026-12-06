@@ -10,3 +10,7 @@ test_snapshots/
 .env
 .env.*
 !.env.example
+# TypeScript build output.
+**/dist/
+**/dist-test/
+*.tsbuildinfo
