@@ -37,6 +37,14 @@ On Windows: `powershell -ExecutionPolicy Bypass -File tools/test-wasm.ps1`.
 
 `npm run fixtures:kit` and `npm run fixtures:oz-digest` rewrite `fixtures/kit-fixtures.json` and `fixtures/oz-digest-fixtures.json`, and `npm ci --ignore-scripts && npm run fixtures` in `tools/` rewrites `fixtures/noble-fixtures.json`. The contract tests read these files, and CI fails when one of them changes.
 
+## Testnet run, conformance and verification
+
+[e2e/testnet/](e2e/testnet/) deploys OpenZeppelin smart accounts with this verifier on testnet and signs transfers with `signOzEntry`. Its README has the scenarios, the commands and a table of the transactions, and `e2e/testnet/results/` has the public data of each run.
+
+- [CONFORMANCE.md](CONFORMANCE.md): the test vector sets, what they check and what they do not cover yet.
+- [VERIFICATION.md](VERIFICATION.md): each component the kit relies on, and what is tested and what is trusted.
+- [SECURITY.md](SECURITY.md): how to report a vulnerability.
+
 ## Background
 
 OpenZeppelin/stellar-contracts#1014 proposes an ML-DSA verifier for OpenZeppelin smart accounts.
