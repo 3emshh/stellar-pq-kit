@@ -50,22 +50,20 @@
 //! * `sig_data` is a map with keys out of order or repeated:
 //!   `Error(Object, InvalidInput)` with the message "ScMap was not sorted by
 //!   key for conversion to host object".
+//! * `key_data` is not 32 bytes: `Error(Contract, #3121)`,
+//!   [`MlDsaVerifierError::KeyDataInvalid`].
 //! * `sig_data` is XDR of another type, such as `Bytes` or a struct without
-//!   `signature`, or `key_data` is not 32 bytes: `Error(WasmVm,
-//!   InvalidAction)` with the message "VM call trapped:
-//!   UnreachableCodeReached". These are Rust panics, which the wasm panic
-//!   handler turns into a trap without a message.
+//!   `signature`: `Error(Contract, #3122)`,
+//!   [`MlDsaVerifierError::SigDataInvalid`].
 //!
-//! The native build differs in two places. For the Rust panics in the last
-//! item it gives the same error and also logs the panic message, "SigData
-//! with correct format" or "32-byte key_data". For a map key that is not a
+//! The native build differs in one place. For a map key that is not a
 //! `Symbol` it gives `Error(WasmVm, InvalidAction)`, because the SDK unwraps
 //! the host error in the contract, and logs the panic message "called
 //! `Result::unwrap()` on an `Err` value: HostError: Error(Value,
 //! UnexpectedType)".
 //!
-//! A caller that uses `try_call` sees every failure except the contract error
-//! as `Error(Context, InvalidAction)`, because the host narrows every
+//! A caller that uses `try_call` sees every failure except the contract
+//! errors as `Error(Context, InvalidAction)`, because the host narrows every
 //! recoverable non-contract error to that code.
 //!
 //! # Tests
@@ -108,8 +106,11 @@ pub const KEY_DATA_LEN: u32 = 32;
 pub enum MlDsaVerifierError {
     /// `hash` is not [`HASH_LEN`] bytes.
     HashLengthInvalid = 3120,
-    /// `key_data` passed to `canonicalize_key` is not [`KEY_DATA_LEN`] bytes.
+    /// `key_data` passed to `verify` or `canonicalize_key` is not
+    /// [`KEY_DATA_LEN`] bytes.
     KeyDataInvalid = 3121,
+    /// `sig_data` does not decode as [`SigData`].
+    SigDataInvalid = 3122,
 }
 
 /// An encoded ML-DSA public key and a signature made with it. `verify` takes
@@ -147,14 +148,18 @@ impl MlDsaVerifier {
     ///   `Symbol`.
     /// * `Error(Object, InvalidInput)`: `sig_data` map keys are out of order
     ///   or repeated.
-    /// * `Error(WasmVm, InvalidAction)`: `sig_data` is XDR of another type,
-    ///   or `key_data` is not 32 bytes.
+    /// * `Error(Contract, #3121)`: `key_data` is not 32 bytes.
+    /// * `Error(Contract, #3122)`: `sig_data` is XDR of another type.
     ///
     /// Details and native differences: the crate docs in the source, not in
     /// the contract spec.
     pub fn verify(e: &Env, hash: Bytes, key_data: Bytes, sig_data: Bytes) -> bool {
-        let sig_data = SigData::from_xdr(e, &sig_data).expect("SigData with correct format");
-        let key_data = BytesN::<32>::try_from(&key_data).expect("32-byte key_data");
+        let Ok(sig_data) = SigData::from_xdr(e, &sig_data) else {
+            panic_with_error!(e, MlDsaVerifierError::SigDataInvalid);
+        };
+        let Ok(key_data) = BytesN::<32>::try_from(&key_data) else {
+            panic_with_error!(e, MlDsaVerifierError::KeyDataInvalid);
+        };
         if hash.len() != HASH_LEN {
             panic_with_error!(e, MlDsaVerifierError::HashLengthInvalid);
         }

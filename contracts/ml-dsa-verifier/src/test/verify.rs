@@ -6,9 +6,9 @@ use soroban_sdk::{
     xdr::{
         Limits, ScBytes, ScError, ScErrorCode, ScMap, ScMapEntry, ScSymbol, ScVal, ToXdr, WriteXdr,
     },
-    Bytes, Env, Error, InvokeError,
+    Bytes, Env, Error,
 };
-use std::{fmt::Debug, vec, vec::Vec};
+use std::{vec, vec::Vec};
 
 use super::{
     bytes, caught_panic, commitment, env, first_error, host_rejection, native_and_wasm, sig_data,
@@ -31,8 +31,8 @@ native_and_wasm!(
     sig_data_with_extra_field_verifies,
     sig_data_with_non_symbol_key_fails,
     sig_data_with_unsorted_or_repeated_keys_fails_in_host,
-    sig_data_of_another_type_panics,
-    key_data_of_wrong_length_panics,
+    sig_data_of_another_type_returns_contract_error,
+    key_data_of_wrong_length_returns_contract_error,
     hash_of_wrong_length_returns_contract_error,
 );
 
@@ -491,41 +491,13 @@ fn sig_data_with_unsorted_or_repeated_keys_fails_in_host(build: Build) {
     }
 }
 
-/// Asserts that `result` is a Rust panic in the contract. Natively the test
-/// host logs the panic message, which must start with `native_message`. The
-/// wasm build has no message: its panic handler traps as unreachable.
-fn assert_contract_panic<T: Debug, C: Debug>(
-    e: &Env,
-    build: Build,
-    result: Result<Result<T, C>, Result<Error, InvokeError>>,
-    native_message: &str,
-    name: &str,
-) {
-    let (error, message) = first_error(e, result);
-    assert_eq!(error, ScError::WasmVm(ScErrorCode::InvalidAction), "{name}");
-    let panic = caught_panic(e);
-    match build {
-        Build::Native => assert!(
-            panic
-                .as_deref()
-                .is_some_and(|m| m.starts_with(native_message)),
-            "{name}: {panic:?}"
-        ),
-        // Every Rust panic in the wasm traps the same way, so this branch
-        // shows that the contract panicked, not which panic it was.
-        Build::Wasm => {
-            assert_eq!(panic, None, "{name}");
-            assert_eq!(message, "VM call trapped: UnreachableCodeReached", "{name}");
-        }
-    }
-}
-
-fn sig_data_of_another_type_panics(build: Build) {
+fn sig_data_of_another_type_returns_contract_error(build: Build) {
     #[contracttype]
     struct NoSignature {
         public_key: Bytes,
     }
     let s = signed(Variant::MlDsa44);
+    let expected = Error::from_contract_error(MlDsaVerifierError::SigDataInvalid as u32);
     for name in ["Bytes", "struct without signature"] {
         let e = env();
         let input = match name {
@@ -539,22 +511,21 @@ fn sig_data_of_another_type_panics(build: Build) {
             build
                 .client(&e)
                 .try_verify(&bytes(&e, &HASH), &commitment(&e, &s.public_key), &input);
-        assert_contract_panic(&e, build, result, "SigData with correct format", name);
+        assert_eq!(result, Err(Ok(expected)), "{name}");
     }
 }
 
-fn key_data_of_wrong_length_panics(build: Build) {
+fn key_data_of_wrong_length_returns_contract_error(build: Build) {
     let s = signed(Variant::MlDsa65);
+    let expected = Error::from_contract_error(MlDsaVerifierError::KeyDataInvalid as u32);
     for len in [0, 31, 33] {
         let e = env();
-        let key_data = bytes(&e, &vec![1; len]);
         let result = build.client(&e).try_verify(
             &bytes(&e, &HASH),
-            &key_data,
+            &bytes(&e, &vec![1; len]),
             &sig_data(&e, &s.public_key, &s.signature),
         );
-        let name = std::format!("{len} bytes");
-        assert_contract_panic(&e, build, result, "32-byte key_data", &name);
+        assert_eq!(result, Err(Ok(expected)), "{len} bytes");
     }
 }
 
