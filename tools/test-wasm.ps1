@@ -8,7 +8,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 
-stellar contract build
+stellar contract build --locked
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 cargo test --locked -- --include-ignored

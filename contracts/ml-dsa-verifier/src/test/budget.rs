@@ -4,7 +4,7 @@
 //!
 //! `verify_cost_native` runs the contract as native Rust, which the SDK notes
 //! underestimates VM costs. `verify_cost_wasm` loads the release build and is
-//! ignored by default: run `stellar contract build` first, then
+//! ignored by default: run `stellar contract build --locked` first, then
 //! `cargo test -- --ignored --nocapture verify_cost_wasm`.
 
 use soroban_sdk::{
