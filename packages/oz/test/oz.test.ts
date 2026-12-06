@@ -454,7 +454,6 @@ test('signing a partially signed entry keeps its expiration and existing signatu
   assert.deepEqual(payload.contextRuleIds, [0]);
   assert.equal(payload.signers.length, 2);
   assert.deepEqual(verifyMlDsa(payload.signers, expectedDigest(entry, [0])).sort(), ['ml-dsa-44', 'ml-dsa-87']);
-  // The first signature is the same bytes as before.
   const firstSigners = payloadOf(xdr.SorobanAuthorizationEntry.fromXdr(first, 'base64')).signers;
   const kept = payload.signers.find((s) => toHex(s.keyData) === toHex(firstSigners[0]!.keyData));
   assert.equal(toHex(kept!.signature), toHex(firstSigners[0]!.signature));

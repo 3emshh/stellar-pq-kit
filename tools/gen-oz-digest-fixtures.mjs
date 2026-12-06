@@ -1,10 +1,8 @@
 // Writes fixtures/oz-digest-fixtures.json: the signature payload and the
-// preimage-v1 auth digest that smart-account-kit computes for several smart
-// account auth entries, with V1 (`address`) and V2 (`address_v2`) address
-// credentials, for the Rust test in
-// contracts/ml-dsa-verifier/src/test/oz_digest.rs, which recomputes the
-// signature payload from the entry as the Soroban host does and the digest
-// from OpenZeppelin's AuthDigestPreimage struct.
+// preimage-v1 auth digest that smart-account-kit computes for smart account
+// auth entries with V1 (`address`) and V2 (`address_v2`) credentials.
+// contracts/ml-dsa-verifier/src/test/oz_digest.rs recomputes the payload as
+// the Soroban host does and the digest from OpenZeppelin's AuthDigestPreimage.
 //
 // Usage, from the repository root: npm ci && npm run fixtures:oz-digest
 
