@@ -1,0 +1,20 @@
+[package]
+name = "ml-dsa-verifier"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+# Same requirement as soroban-env-host 30.0.1, so both resolve to one version.
+ml-dsa = { version = "0.1.1", default-features = false, features = ["alloc"] }
+hex = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

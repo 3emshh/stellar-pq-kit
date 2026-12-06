@@ -1,0 +1,12 @@
+/target
+**/node_modules/
+test_snapshots/
+# The global ignore file drops every tools/*.json; keep the npm pin.
+!/tools/package.json
+!/tools/package-lock.json
+# Keys and secrets never go in the repository.
+**/keys/
+*.seed*
+.env
+.env.*
+!.env.example

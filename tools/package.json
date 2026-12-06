@@ -1,0 +1,11 @@
+{
+  "name": "ml-dsa-verifier-fixtures",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fixtures": "node gen-noble-fixtures.mjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1"
+  }
+}
