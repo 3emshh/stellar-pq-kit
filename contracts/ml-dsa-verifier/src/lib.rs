@@ -127,15 +127,12 @@ pub struct MlDsaVerifier;
 
 #[contractimpl]
 impl MlDsaVerifier {
-    /// Verifies the signature in `sig_data` over `hash` with the context
-    /// [`CONTEXT`].
+    /// Returns `true` when the signature in `sig_data` (XDR of [`SigData`])
+    /// verifies over `hash` with the context [`CONTEXT`].
     ///
-    /// `sig_data` is the XDR of [`SigData`]. A public key of 1312, 1952 or
-    /// 2592 bytes picks ML-DSA-44, ML-DSA-65 or ML-DSA-87.
-    ///
-    /// Returns `true` when the signature verifies, and `false` when the public
-    /// key length matches no parameter set, the signature length does not
-    /// match it, or `key_data` is not `sha256(public_key)`.
+    /// Returns `false` when the public key is not 1312, 1952 or 2592 bytes
+    /// (ML-DSA-44, ML-DSA-65, ML-DSA-87), the signature has the wrong length
+    /// for it, or `key_data` is not `sha256(public_key)`.
     ///
     /// # Panics (release wasm)
     ///
@@ -151,8 +148,7 @@ impl MlDsaVerifier {
     /// * `Error(Contract, #3121)`: `key_data` is not 32 bytes.
     /// * `Error(Contract, #3122)`: `sig_data` is XDR of another type.
     ///
-    /// Details and native differences: the crate docs in the source, not in
-    /// the contract spec.
+    /// Native build differences: see the crate docs.
     pub fn verify(e: &Env, hash: Bytes, key_data: Bytes, sig_data: Bytes) -> bool {
         let Ok(sig_data) = SigData::from_xdr(e, &sig_data) else {
             panic_with_error!(e, MlDsaVerifierError::SigDataInvalid);
@@ -217,8 +213,8 @@ impl MlDsaVerifier {
 
     /// Canonicalizes a batch of keys with [`Self::canonicalize_key`], keeping
     /// the input order.
-    pub fn batch_canonicalize_key(e: &Env, keys_data: Vec<Bytes>) -> Vec<Bytes> {
-        Vec::from_iter(e, keys_data.iter().map(|k| Self::canonicalize_key(e, k)))
+    pub fn batch_canonicalize_key(e: &Env, key_data: Vec<Bytes>) -> Vec<Bytes> {
+        Vec::from_iter(e, key_data.iter().map(|k| Self::canonicalize_key(e, k)))
     }
 }
 
