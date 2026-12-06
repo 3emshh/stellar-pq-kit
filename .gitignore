@@ -14,3 +14,5 @@ test_snapshots/
 **/dist/
 **/dist-test/
 *.tsbuildinfo
+# OpenZeppelin sources and build output of the testnet run.
+e2e/testnet/.deps/

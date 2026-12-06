@@ -1,0 +1,166 @@
+{
+  "network": {
+    "rpc_url": "https://soroban-testnet.stellar.org/",
+    "passphrase": "Test SDF Network ; September 2015"
+  },
+  "stellar_cli": "stellar 30.0.1 (f2a7b74175c34585f3b30a1abf42a2d41cbcc390)",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "feepayer": "GAGZ2XHUZJSZP6KGAXL3MT3WUFOR4BZGJP2PHI36HL33VKUAUPNMTXBI",
+  "ed25519_signer": "GAMSUPS3SGLIZ3YBFXXIQ4Y7GR6FVWP4BA2GUGVKXMB4OR3EPEPTS2N5",
+  "native_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "wasm": {
+    "ml_dsa_verifier": {
+      "file": "target/wasm32v1-none/release/ml_dsa_verifier.wasm",
+      "package": "ml-dsa-verifier",
+      "size": 3247,
+      "sha256": "065390d402cfe2244758f44ff9c19b2ee399db3c6ce3efe5b028125e0ed77510",
+      "source": {
+        "repository": "stellar-pq-kit",
+        "commit": "dccc5418da6d8f68457a12f6482f4836ef0576ba"
+      },
+      "upload_txs": [
+        "16814d79ab058f041701afcb7e8f72764cda9864c381d21a49259835beb69619"
+      ]
+    },
+    "account": {
+      "file": "e2e/testnet/.deps/stellar-contracts/target/wasm32v1-none/release/multisig_account_example.wasm",
+      "package": "multisig-account-example",
+      "size": 47590,
+      "sha256": "f9681a9a6fda39abdc97525dc447d12310faf855a7b4b3ab4682ae60442ad210",
+      "source": {
+        "repository": "https://github.com/OpenZeppelin/stellar-contracts",
+        "tag": "v0.9.0-rc.1",
+        "commit": "1f88887cacd8b4788226db406dbee32527293858"
+      },
+      "upload_txs": [],
+      "already_installed": true
+    },
+    "ed25519_verifier": {
+      "file": "e2e/testnet/.deps/stellar-contracts/target/wasm32v1-none/release/multisig_ed25519_verifier_example.wasm",
+      "package": "multisig-ed25519-verifier-example",
+      "size": 1780,
+      "sha256": "e52f9ec4ab5ba4960a6a22f9e3506e1f0e08dc8e289fba54ce43c5812e1b5d29",
+      "source": {
+        "repository": "https://github.com/OpenZeppelin/stellar-contracts",
+        "tag": "v0.9.0-rc.1",
+        "commit": "1f88887cacd8b4788226db406dbee32527293858"
+      },
+      "upload_txs": [],
+      "already_installed": true
+    }
+  },
+  "contracts": {
+    "ed25519_verifier": {
+      "id": "CBMHT7B5KQ2NPZ6EWQW5FED6YJOCTYHCPIYNPWM44Y4LMNHO3FSM4WRP",
+      "deploy_txs": [
+        "35f7a2b24adaaa58873f908322b08e4db1b2ba16635289545e3e4839427cdb41"
+      ]
+    },
+    "ml_dsa_verifier": {
+      "id": "CBDSOXALUOKV4YJOIXAWUNOSEMJQ5IGK75QO23NSVPOZXS5FHEG4MNFZ",
+      "deploy_txs": [
+        "24f26ba17b1f62f3fd8aa6f6ade6d82479ead673ca2f8b0ed1e07ba842791bff"
+      ]
+    }
+  },
+  "accounts": {
+    "mldsa44": {
+      "id": "CAW4S2SRE7WW5GFVK55CTYK6BQMCWKFDAZ275AJQUYEIE2O45QSJND5C",
+      "rule": {
+        "name": "pqkit-e2e",
+        "type": "Default"
+      },
+      "ml_dsa_scheme": "ml-dsa-44",
+      "signers": [
+        {
+          "External": [
+            "CBDSOXALUOKV4YJOIXAWUNOSEMJQ5IGK75QO23NSVPOZXS5FHEG4MNFZ",
+            "9340354229ef00df5cda35230c74f4de786f3e35ab9b2682e5a9f339836b852e"
+          ]
+        }
+      ],
+      "deploy_txs": [
+        "77b7cf44840f806a40afc167a220772d71785e7335bea03b294614f4ddecc447"
+      ],
+      "funding_stroops": "100000000",
+      "funding_txs": [
+        "ab1dce99d3386393acabc4aa8696c3589f1b128c2381fb0c61bd0000fbebb35c"
+      ]
+    },
+    "mldsa65": {
+      "id": "CD6VD4Y6QNZE5BQRV6OT3ID7XC7OWEGGJO5IZBGBQ326Z37QIDIS445H",
+      "rule": {
+        "name": "pqkit-e2e",
+        "type": "Default"
+      },
+      "ml_dsa_scheme": "ml-dsa-65",
+      "signers": [
+        {
+          "External": [
+            "CBDSOXALUOKV4YJOIXAWUNOSEMJQ5IGK75QO23NSVPOZXS5FHEG4MNFZ",
+            "c0bf6dfbe23bef6293b701780bdf0d3926e76c9a1f49a1e685e7f6fb83154ea3"
+          ]
+        }
+      ],
+      "deploy_txs": [
+        "c887cef1518180b00a46d3e0831804a3b430bd0dd6f2431005a43ade771b11a6"
+      ],
+      "funding_stroops": "100000000",
+      "funding_txs": [
+        "b560755369591942424ebddf8b587ed8a967e8019d4cf83d92b7221dce630bb8"
+      ]
+    },
+    "mldsa87": {
+      "id": "CCQSY6RLKSFCA7FRX2KJTIDEOV4LBTHKAZYSHQOHNOICWSCKHGXWXISQ",
+      "rule": {
+        "name": "pqkit-e2e",
+        "type": "Default"
+      },
+      "ml_dsa_scheme": "ml-dsa-87",
+      "signers": [
+        {
+          "External": [
+            "CBDSOXALUOKV4YJOIXAWUNOSEMJQ5IGK75QO23NSVPOZXS5FHEG4MNFZ",
+            "b2a596e5c28ee5fe0b265dbc656761bfad6e696966e0cba8ab5b4e215c4011d3"
+          ]
+        }
+      ],
+      "deploy_txs": [
+        "a6e749554afd5d73a3f1e8807a301ee688969e5233cd292a4fcae094f80a83f6"
+      ],
+      "funding_stroops": "100000000",
+      "funding_txs": [
+        "1f97e18f2b71f395fd52a6924f5f08e8f2dae15ddcbf2e3647c2d846cf4dd708"
+      ]
+    },
+    "hybrid": {
+      "id": "CC6QALSX5QFAN4MGUAWL6JLNTKU5CFMHOBET5QJRHXYNGERR6Q2XHSAQ",
+      "rule": {
+        "name": "pqkit-e2e",
+        "type": "Default"
+      },
+      "ml_dsa_scheme": "ml-dsa-65",
+      "signers": [
+        {
+          "External": [
+            "CBMHT7B5KQ2NPZ6EWQW5FED6YJOCTYHCPIYNPWM44Y4LMNHO3FSM4WRP",
+            "192a3e5b91968cef012dee88731f347c5ad9fc08346a1aaabb03c74764791f39"
+          ]
+        },
+        {
+          "External": [
+            "CBDSOXALUOKV4YJOIXAWUNOSEMJQ5IGK75QO23NSVPOZXS5FHEG4MNFZ",
+            "aed0688f538da29ce7265d31733a49c81721b3aa8063942ffc0b7dc25701e590"
+          ]
+        }
+      ],
+      "deploy_txs": [
+        "be128a3b95350fd0a541ff1f184a1e790f8d73d8bb1c875ec4285ebf4c4140bf"
+      ],
+      "funding_stroops": "100000000",
+      "funding_txs": [
+        "9260e4407807f18783cfc47d8dbcc5f1e6387e37390a1f6c89a09dcf0d360b24"
+      ]
+    }
+  }
+}

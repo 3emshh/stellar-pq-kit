@@ -1,0 +1,107 @@
+{
+  "scenario": "mldsa65",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "account": "CD6VD4Y6QNZE5BQRV6OT3ID7XC7OWEGGJO5IZBGBQ326Z37QIDIS445H",
+  "ml_dsa_scheme": "ml-dsa-65",
+  "ed25519_signer": false,
+  "auth_digest_scheme": "preimage-v1",
+  "transfer_stroops": "100000",
+  "inclusion_fee": "100",
+  "packages": {
+    "@stellar-pq-kit/oz": "0.1.0",
+    "@stellar-pq-kit/core": "0.1.0",
+    "@stellar-pq-kit/formats": "0.1.0",
+    "smart-account-kit": "0.11.0",
+    "@stellar/stellar-sdk": "17.5.0",
+    "@noble/post-quantum": "0.7.1"
+  },
+  "run": {
+    "started_at": "2026-12-06T16:51:53.776Z",
+    "sim_record": {
+      "auth_mode": "record",
+      "latest_ledger": 6110452,
+      "min_resource_fee": "238644",
+      "resources": {
+        "instructions": 2023758,
+        "disk_read_bytes": 144,
+        "write_bytes": 440,
+        "resource_fee": "238644"
+      }
+    },
+    "credentials_type": "sorobanCredentialsAddressV2",
+    "auth": {
+      "expiration_ledger": 6110552,
+      "context_rule_ids": [
+        0
+      ],
+      "signers": [
+        {
+          "verifier": "CBDSOXALUOKV4YJOIXAWUNOSEMJQ5IGK75QO23NSVPOZXS5FHEG4MNFZ",
+          "sig_data_bytes": 5332
+        }
+      ]
+    },
+    "sim_enforce": {
+      "auth_mode": "enforce",
+      "latest_ledger": 6110452,
+      "min_resource_fee": "464262",
+      "resources": {
+        "instructions": 4925412,
+        "disk_read_bytes": 144,
+        "write_bytes": 440,
+        "resource_fee": "464262"
+      }
+    },
+    "envelope": {
+      "size_bytes": 6708,
+      "fee": "464362"
+    },
+    "chain": {
+      "send_status": "PENDING",
+      "hash": "66d330d39eecec56e4c45dfc050d58a8233f50a2462e8efe08617fb23da7c9b8",
+      "status": "SUCCESS",
+      "ledger": 6110453,
+      "result_code": "txSuccess",
+      "fee_charged": "401780",
+      "charged_fees": {
+        "declared": {
+          "max": "464362",
+          "resource": "464262",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "401780",
+          "inclusion": "100",
+          "resource": {
+            "total": "401680",
+            "nonRefundable": "21445",
+            "refundable": "380235",
+            "rent": "379766"
+          }
+        },
+        "refunded": "62582"
+      },
+      "core_metrics": {
+        "read_entry": "10",
+        "write_entry": "3",
+        "ledger_read_byte": "144",
+        "ledger_write_byte": "440",
+        "read_key_byte": "40",
+        "write_key_byte": "0",
+        "read_data_byte": "144",
+        "write_data_byte": "440",
+        "read_code_byte": "0",
+        "write_code_byte": "0",
+        "emit_event": "1",
+        "emit_event_byte": "192",
+        "cpu_insn": "4699192",
+        "mem_byte": "2672447",
+        "invoke_time_nsecs": "1298123",
+        "max_rw_key_byte": "112",
+        "max_rw_data_byte": "224",
+        "max_rw_code_byte": "0",
+        "max_emit_event_byte": "188"
+      }
+    }
+  }
+}
