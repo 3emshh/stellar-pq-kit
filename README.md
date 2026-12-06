@@ -22,20 +22,20 @@ The packages use `@noble/post-quantum`, which says it has not been independently
 
 ## Build and test
 
-Needs Rust with the `wasm32v1-none` target and Stellar CLI 30 or newer.
+Needs Rust 1.100.1 with the `wasm32v1-none` target, as `rust-toolchain.toml` pins it, and Stellar CLI 30 or newer.
 
     stellar contract build --locked
     cargo test --locked -- --include-ignored
 
 On Windows: `powershell -ExecutionPolicy Bypass -File tools/test-wasm.ps1`.
 
-The TypeScript packages need Node.js 22.12 or newer.
+`@stellar-pq-kit/core` needs Node.js 20.19.0 or newer. `@stellar-pq-kit/formats`, `@stellar-pq-kit/oz` and the workspace scripts need Node.js 22.12.0 or newer.
 
     npm ci
     npm run build
     npm test
 
-`npm run fixtures:kit` and `npm run fixtures:oz-digest` rewrite `fixtures/kit-fixtures.json` and `fixtures/oz-digest-fixtures.json`, which the contract tests read. CI fails when either file changes.
+`npm run fixtures:kit` and `npm run fixtures:oz-digest` rewrite `fixtures/kit-fixtures.json` and `fixtures/oz-digest-fixtures.json`, and `npm ci --ignore-scripts && npm run fixtures` in `tools/` rewrites `fixtures/noble-fixtures.json`. The contract tests read these files, and CI fails when one of them changes.
 
 ## Background
 

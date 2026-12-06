@@ -1,7 +1,7 @@
 // Writes ML-DSA fixtures signed by @noble/post-quantum, an implementation
 // independent of the RustCrypto `ml-dsa` crate behind the Soroban host.
 //
-// Usage: npm install && npm run fixtures
+// Usage, from tools/: npm ci --ignore-scripts && npm run fixtures
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
