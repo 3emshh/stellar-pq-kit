@@ -142,6 +142,14 @@ export async function signOzEntry<E extends AuthEntryInput>(
     };
   });
 
+  // smart-account-kit keeps one signature per signer identity, so an extra
+  // signer with the identity of an ML-DSA signer would replace its signature.
+  for (const { signer } of extraSigners) {
+    if (signer.tag === 'External' && signer.values[0] === verifier && seen.has(toHex(signer.values[1]))) {
+      throw new Error(`an extra signer has the identity of the ML-DSA signer with key_data ${toHex(signer.values[1])}`);
+    }
+  }
+
   return signAuthEntryWithSigners(entry, [...mlDsaSigners, ...extraSigners], {
     networkPassphrase,
     authDigestScheme,

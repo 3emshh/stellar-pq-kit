@@ -6,7 +6,7 @@ import { SCHEMES, generateKey, verify, type Scheme, type SigningKey } from '@ste
 import { nidoV1 } from '@stellar-pq-kit/formats';
 import { signOzEntry } from '@stellar-pq-kit/oz';
 import { Address, Keypair, Networks, StrKey, xdr } from '@stellar/stellar-sdk';
-import { Ed25519Signer, computeEntryAuthDigest } from 'smart-account-kit';
+import { Ed25519Signer, computeEntryAuthDigest, createExternalSigner, type AuthDigestSigner } from 'smart-account-kit';
 
 const NETWORK = Networks.TESTNET;
 const contract = (byte: number) => StrKey.encodeContract(new Uint8Array(32).fill(byte));
@@ -247,6 +247,29 @@ test('two keys with the same key_data are refused', async () => {
     message: `two keys have the key_data ${keyData}`,
   });
   assert.equal(counter.calls, 0);
+});
+
+test('an extra signer with the identity of an ML-DSA signer is refused', async () => {
+  const { key: k, counter } = counted(key('ml-dsa-44'));
+  const keyData = nidoV1.keyData(k.publicKey);
+  let extraCalls = 0;
+  const impostor: AuthDigestSigner = {
+    signer: createExternalSigner(ML_DSA_VERIFIER, keyData),
+    signAuthDigest: () => {
+      extraCalls += 1;
+      return Buffer.alloc(64);
+    },
+  };
+  await assert.rejects(signOzEntry(transferEntry(), [k], { ...options(), extraSigners: [impostor] }), {
+    message: `an extra signer has the identity of the ML-DSA signer with key_data ${toHex(keyData)}`,
+  });
+  assert.equal(counter.calls, 0);
+  assert.equal(extraCalls, 0);
+
+  // The same key_data under another verifier is another identity.
+  const other: AuthDigestSigner = { ...impostor, signer: createExternalSigner(ED25519_VERIFIER, keyData) };
+  const { signers } = payloadOf(await signOzEntry(transferEntry(), [key('ml-dsa-44')], { ...options(), extraSigners: [other] }));
+  assert.equal(signers.length, 2);
 });
 
 test('a smart-account mutation is refused by smart-account-kit, and the error reaches the caller', async () => {
