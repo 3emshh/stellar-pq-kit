@@ -16,6 +16,8 @@ Status: early development. Testnet only. Nothing here is audited.
 
 `packages/formats` (`@stellar-pq-kit/formats`) has the nido-v1 profile: the context, `key_data` and `sig_data` this contract expects.
 
+`packages/oz` (`@stellar-pq-kit/oz`) signs OpenZeppelin smart account auth entries with ML-DSA through smart-account-kit 0.11.0. It supports smart accounts whose digest scheme is `preimage-v1` in smart-account-kit's terms, and smart-account-kit refuses smart-account mutations (`execute`, `upgrade`, signer, rule and policy changes) on this path.
+
 The packages use `@noble/post-quantum`, which says it has not been independently audited and does not claim constant-time execution.
 
 ## Build and test
@@ -33,7 +35,7 @@ The TypeScript packages need Node.js 22.12 or newer.
     npm run build
     npm test
 
-`npm run fixtures:kit` rewrites `fixtures/kit-fixtures.json`, which the contract tests read. CI fails when that file changes.
+`npm run fixtures:kit` and `npm run fixtures:oz-digest` rewrite `fixtures/kit-fixtures.json` and `fixtures/oz-digest-fixtures.json`, which the contract tests read. CI fails when either file changes.
 
 ## Background
 
