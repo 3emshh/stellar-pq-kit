@@ -4,6 +4,8 @@
     { "path": "packages/core" },
     { "path": "packages/core/test" },
     { "path": "packages/formats" },
-    { "path": "packages/formats/test" }
+    { "path": "packages/formats/test" },
+    { "path": "packages/oz" },
+    { "path": "packages/oz/test" }
   ]
 }

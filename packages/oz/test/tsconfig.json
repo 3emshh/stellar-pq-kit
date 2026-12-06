@@ -1,0 +1,13 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../dist-test",
+    "types": ["node"],
+    // smart-account-kit 0.11.0 types reference DOM types (via feaxios) and
+    // its optional peer @creit-tech/stellar-wallets-kit, which is not installed.
+    "skipLibCheck": true
+  },
+  "include": ["."],
+  "references": [{ "path": ".." }, { "path": "../../core" }, { "path": "../../formats" }]
+}
