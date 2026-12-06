@@ -2,6 +2,8 @@
   "files": [],
   "references": [
     { "path": "packages/core" },
-    { "path": "packages/core/test" }
+    { "path": "packages/core/test" },
+    { "path": "packages/formats" },
+    { "path": "packages/formats/test" }
   ]
 }

@@ -1,0 +1,28 @@
+{
+  "name": "@stellar-pq-kit/formats",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "description": "Signer formats for the ML-DSA verifier contract: the nido-v1 profile. Testnet only; not audited.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "test": "node --test dist-test/nido-v1.test.js"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@stellar-pq-kit/core": "0.1.0",
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}
