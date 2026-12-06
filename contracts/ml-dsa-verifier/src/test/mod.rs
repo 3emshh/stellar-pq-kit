@@ -1,5 +1,6 @@
 mod budget;
 mod canonicalize;
+mod kit;
 mod noble;
 mod verify;
 mod wycheproof;

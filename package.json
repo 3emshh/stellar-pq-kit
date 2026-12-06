@@ -11,7 +11,8 @@
   },
   "scripts": {
     "build": "tsc --build",
-    "test": "tsc --build && npm test --workspaces"
+    "test": "tsc --build && npm test --workspaces",
+    "fixtures:kit": "node tools/gen-kit-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.7",
