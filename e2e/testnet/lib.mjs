@@ -3,13 +3,13 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateKey } from '@stellar-pq-kit/core';
 import { nidoV1 } from '@stellar-pq-kit/formats';
-import { Keypair, rpc } from '@stellar/stellar-sdk';
+import { Keypair, StrKey, rpc } from '@stellar/stellar-sdk';
 
 export const here = dirname(fileURLToPath(import.meta.url));
 export const root = resolve(here, '../..');
@@ -79,6 +79,11 @@ export function stellarAddress(name) {
   return stellar(['keys', 'public-key', name]).stdout;
 }
 
+/** The raw Ed25519 public key of a CLI identity, read without its secret key. */
+export function stellarPublicKey(name) {
+  return StrKey.decodeEd25519PublicKey(stellarAddress(name));
+}
+
 /** The keypair of a CLI identity. The secret key is read from the CLI config and stays in memory. */
 export function stellarKeypair(name) {
   return Keypair.fromSecret(stellar(['keys', 'secret', name]).stdout);
@@ -92,14 +97,54 @@ function userConfigDir() {
   return process.env.XDG_CONFIG_HOME || join(homedir(), '.config');
 }
 
+/**
+ * The real path of `path`: symbolic links and junctions resolved in the part
+ * that exists, and the part that does not exist yet appended.
+ */
+export function realPath(path) {
+  let head = resolve(path);
+  const tail = [];
+  for (;;) {
+    try {
+      return join(realpathSync.native(head), ...tail);
+    } catch (error) {
+      const parent = dirname(head);
+      if (error.code !== 'ENOENT' || parent === head) throw error;
+      tail.unshift(basename(head));
+      head = parent;
+    }
+  }
+}
+
+/** Whether `dir` is `repo` or inside it, comparing real paths. */
+export function isInside(repo, dir) {
+  const rel = relative(realPath(repo), realPath(dir));
+  return !(rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel));
+}
+
 /** PQKIT_E2E_KEY_DIR, or a stellar-pq-kit folder in the OS user config directory. */
 export function keyDir() {
   const dir = resolve(process.env.PQKIT_E2E_KEY_DIR || join(userConfigDir(), 'stellar-pq-kit'));
-  const rel = relative(root, dir);
-  if (rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))) {
+  if (isInside(root, dir)) {
     throw new Error(`the ML-DSA seed folder ${dir} is inside the repository`);
   }
   return dir;
+}
+
+/**
+ * On Windows, removes the inherited access entries of `dir` and gives full
+ * control of it, and of the files it holds, to the current user only. On
+ * other systems the folder is created with mode 0o700.
+ */
+export function restrictKeyDir(dir) {
+  if (process.platform !== 'win32') return;
+  const system32 = join(process.env.SystemRoot || 'C:\\Windows', 'System32');
+  const user = run(join(system32, 'whoami.exe'), ['/user', '/fo', 'csv', '/nh']).stdout;
+  const sid = /"(S-1-[0-9-]+)"$/.exec(user)?.[1];
+  if (sid === undefined) throw new Error('whoami /user did not print a SID');
+  // A numerical SID needs a leading * (icacls /?). (OI)(CI): files and
+  // folders inside inherit the entry.
+  run(join(system32, 'icacls.exe'), [dir, '/inheritance:r', '/grant:r', `*${sid}:(OI)(CI)F`, '/q']);
 }
 
 const seedFile = (scenario) => join(keyDir(), `testnet-e2e-${scenario}.json`);
@@ -113,6 +158,7 @@ export function ensureSeed(scenario) {
   if (existsSync(file)) return false;
   const { scheme } = SCENARIOS[scenario];
   mkdirSync(keyDir(), { recursive: true, mode: 0o700 });
+  restrictKeyDir(keyDir());
   const seed = randomBytes(32);
   const keyData = hex(nidoV1.keyData(generateKey(scheme, { seed }).publicKey));
   const body = { scheme, seed: hex(seed), key_data: keyData };
@@ -130,6 +176,26 @@ export function loadKey(scenario) {
     throw new Error(`${scenario}: seed file does not match its key_data`);
   }
   return key;
+}
+
+// ---- Result checks ----
+
+/**
+ * Whether the diagnostic events, as run.mjs stores them, hold the host error
+ * `Error(Crypto, InvalidInput)` with the message "failed verification" in the
+ * contract `verifier`.
+ */
+export function verifierRejected(events, verifier) {
+  return (events ?? []).some(
+    (e) =>
+      e.contractId === verifier &&
+      e.topics?.[0] === 'error' &&
+      e.topics[1]?.type === 'system' &&
+      e.topics[1].errorType === 'sceCrypto' &&
+      e.topics[1].value === 'scecInvalidInput' &&
+      Array.isArray(e.data) &&
+      e.data[0] === 'failed verification',
+  );
 }
 
 // ---- JSON files ----

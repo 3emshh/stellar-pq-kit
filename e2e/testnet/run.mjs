@@ -12,7 +12,9 @@
 //
 // The negative run signs a valid entry for the mldsa65 account, changes one
 // byte of the signature inside sig_data and submits it with the resources of
-// the valid entry. It must fail on chain.
+// the valid entry. It must fail on chain, with the ML-DSA verifier's host
+// error `Error(Crypto, InvalidInput)` "failed verification" in the diagnostic
+// events.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,7 +24,7 @@ import { Account, Address, Operation, TransactionBuilder, nativeToScVal, rpc, xd
 import { Ed25519Signer } from 'smart-account-kit';
 import {
   CONTEXT_RULE_IDS, ED25519_SIGNER, FEEPAYER, PASSPHRASE, SCENARIOS, assertTestnet, hex, loadKey, readJson, root,
-  server, stellarKeypair, writeJson, here,
+  server, stellarKeypair, verifierRejected, writeJson, here,
 } from './lib.mjs';
 
 const TRANSFER_STROOPS = 100000n; // 0.01 XLM
@@ -305,5 +307,9 @@ console.log(
 const expected = scenario === 'negative' ? 'FAILED' : 'SUCCESS';
 if (c?.status !== expected) {
   console.log(`expected ${expected}`);
+  process.exit(1);
+}
+if (scenario === 'negative' && !verifierRejected(c.diagnostic_events, deployments.contracts.ml_dsa_verifier.id)) {
+  console.log('expected the error Error(Crypto, InvalidInput) "failed verification" from the ML-DSA verifier');
   process.exit(1);
 }

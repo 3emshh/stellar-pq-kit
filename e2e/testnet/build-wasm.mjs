@@ -12,7 +12,7 @@ import { assertTestnet, here, repoPath, root, run, sha256Hex, writeJson } from '
 
 const OZ_URL = 'https://github.com/OpenZeppelin/stellar-contracts';
 const OZ_TAG = 'v0.9.0-rc.1';
-const OZ_COMMIT = '1f88887';
+const OZ_COMMIT = '1f88887cacd8b4788226db406dbee32527293858';
 const deps = join(here, '.deps');
 const oz = join(deps, 'stellar-contracts');
 
@@ -25,7 +25,7 @@ if (!existsSync(oz)) {
 }
 const git = (cwd, ...args) => run('git', args, { cwd }).stdout;
 const ozHead = git(oz, 'rev-parse', 'HEAD');
-if (!ozHead.startsWith(OZ_COMMIT) || git(oz, 'rev-parse', `${OZ_TAG}^{commit}`) !== ozHead) {
+if (ozHead !== OZ_COMMIT || git(oz, 'rev-parse', `${OZ_TAG}^{commit}`) !== ozHead) {
   throw new Error(`.deps/stellar-contracts HEAD is ${ozHead}, expected ${OZ_TAG} at ${OZ_COMMIT}`);
 }
 if (git(oz, 'status', '--porcelain') !== '') throw new Error('.deps/stellar-contracts has local changes');

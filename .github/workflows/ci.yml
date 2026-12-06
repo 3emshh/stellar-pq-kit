@@ -36,6 +36,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm test
+      - run: node --test e2e/testnet/lib.test.mjs
       - run: npm run fixtures:kit
       - run: npm run fixtures:oz-digest
       - run: git diff --exit-code fixtures/

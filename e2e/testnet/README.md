@@ -22,7 +22,7 @@ A run sends 0.01 XLM through the native Stellar Asset Contract from the account 
 3. Simulate again in enforce mode, which runs the account's `__check_auth`.
 4. Assemble the transaction with that simulation, sign it with the fee payer and submit it.
 
-The negative run signs a valid entry for the `mldsa65` account, flips bit 0 of byte 0 of the signature inside `sig_data`, and submits it with the resources of the valid entry. It must fail on chain.
+The negative run signs a valid entry for the `mldsa65` account, flips bit 0 of byte 0 of the signature inside `sig_data`, and submits it with the resources of the valid entry. It must fail on chain, and the diagnostic events must hold the host error `Error(Crypto, InvalidInput)` with the message "failed verification" in the ML-DSA verifier contract.
 
 ## Requirements
 
@@ -45,17 +45,21 @@ From the repository root:
     node e2e/testnet/run.mjs hybrid
     node e2e/testnet/run.mjs negative
 
-`build-wasm.mjs` clones OpenZeppelin stellar-contracts at tag `v0.9.0-rc.1` into `e2e/testnet/.deps/` (ignored by git), checks that HEAD is commit `1f88887`, and builds `multisig-account-example` and `multisig-ed25519-verifier-example` with `stellar contract build --locked`. It builds the ML-DSA verifier from this repository with the same command, and stops if `contracts/`, `Cargo.toml` or `Cargo.lock` has uncommitted changes. It writes the sha256 and source commit of each wasm to `e2e/testnet/.deps/build.json`.
+`build-wasm.mjs` clones OpenZeppelin stellar-contracts at tag `v0.9.0-rc.1` into `e2e/testnet/.deps/` (ignored by git), checks that HEAD is commit `1f88887cacd8b4788226db406dbee32527293858`, and builds `multisig-account-example` and `multisig-ed25519-verifier-example` with `stellar contract build --locked`. It builds the ML-DSA verifier from this repository with the same command, and stops if `contracts/`, `Cargo.toml` or `Cargo.lock` has uncommitted changes. It writes the sha256 and source commit of each wasm to `e2e/testnet/.deps/build.json`.
 
 `setup.mjs` creates the CLI identities `pqkit-e2e-feepayer` and `pqkit-e2e-ed25519` if they do not exist, funds the fee payer with `stellar keys fund pqkit-e2e-feepayer --network testnet` if it has no account yet, creates the ML-DSA seed files, uploads the three wasm files, deploys the two verifiers and the four accounts, and sends 10 XLM to each account. Steps already in `deployments.json` are skipped. To deploy from scratch, move `deployments.json` away first.
 
-`run.mjs` writes `results/<scenario>.json` and exits with an error when a transfer does not succeed or the negative run does not fail.
+`run.mjs` writes `results/<scenario>.json` and exits with an error when a transfer does not succeed, or when the negative run does not fail with the verifier error above.
+
+`lib.test.mjs` tests the seed folder guard and the check of the negative run without the network: `node --test e2e/testnet/lib.test.mjs` after `npm run build`.
 
 ## Keys
 
-The Stellar secret keys stay in the stellar CLI config. The scripts read them with `stellar keys secret` when they sign and never print or write them.
+The Stellar secret keys stay in the stellar CLI config. `run.mjs` reads them with `stellar keys secret` when it signs and never prints or writes them. `setup.mjs` reads no secret key: it gets addresses and the Ed25519 public key with `stellar keys public-key`, and the CLI signs its own transactions with `--source-account`.
 
-The ML-DSA seeds are stored outside the repository, one file per scenario named `testnet-e2e-<scenario>.json`, in the folder given by `PQKIT_E2E_KEY_DIR`, or else in a `stellar-pq-kit` folder in the user config directory: `%APPDATA%` on Windows, `~/Library/Application Support` on macOS, `$XDG_CONFIG_HOME` or `~/.config` on Linux. A script stops if that folder is inside the repository. Seed files are created with the `wx` flag, so an existing file is never replaced. They are test keys: do not use them for anything of value.
+The ML-DSA seeds are stored outside the repository, one file per scenario named `testnet-e2e-<scenario>.json`, in the folder given by `PQKIT_E2E_KEY_DIR`, or else in a `stellar-pq-kit` folder in the user config directory: `%APPDATA%` on Windows, `~/Library/Application Support` on macOS, `$XDG_CONFIG_HOME` or `~/.config` on Linux. A script stops if that folder is inside the repository; the check compares real paths, with symbolic links and junctions resolved. Seed files are created with the `wx` flag, so an existing file is never replaced. They are test keys: do not use them for anything of value.
+
+Before `setup.mjs` writes a seed file, it restricts the folder. On Windows it runs `icacls <folder> /inheritance:r /grant:r *<SID>:(OI)(CI)F`, with the SID of the current user from `whoami /user`: the inherited access entries are removed and the current user gets full control of the folder, and through inheritance of the files in it. For a folder without explicit entries of other users, such as one the script created, `icacls <folder>` then lists only the current user. On other systems the folder is created with mode `0o700` and the files with mode `0o600`; the scripts do not change the mode of a folder that already exists.
 
 ## Result files
 

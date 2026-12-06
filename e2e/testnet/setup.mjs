@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { nidoV1 } from '@stellar-pq-kit/formats';
 import {
   ED25519_SIGNER, FEEPAYER, NETWORK_ARGS, PASSPHRASE, RPC_URL, SCENARIOS, assertTestnet, ensureSeed, hex,
-  identityExists, keyDir, loadKey, readJson, root, server, sha256Hex, stellar, stellarAddress, stellarKeypair,
+  identityExists, keyDir, loadKey, readJson, root, server, sha256Hex, stellar, stellarAddress, stellarPublicKey,
   writeJson, here,
 } from './lib.mjs';
 
@@ -94,7 +94,7 @@ for (const name of ['ed25519_verifier', 'ml_dsa_verifier']) {
 // takes (name, signers, policies) and adds them as a Default context rule.
 const ed = state.contracts.ed25519_verifier.id;
 const ml = state.contracts.ml_dsa_verifier.id;
-const edKeyData = hex(stellarKeypair(ED25519_SIGNER).rawPublicKey());
+const edKeyData = hex(stellarPublicKey(ED25519_SIGNER));
 state.accounts ??= {};
 for (const [scenario, { scheme, ed25519 }] of Object.entries(SCENARIOS)) {
   if (state.accounts[scenario]) continue;
