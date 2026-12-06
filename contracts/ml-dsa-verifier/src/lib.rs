@@ -1,4 +1,4 @@
-//! ML-DSA verifier prototype for measuring and testing. Not for production.
+//! ML-DSA verifier for OpenZeppelin smart accounts. Testnet only; not audited.
 //!
 //! `verify` takes the arguments an OpenZeppelin smart account passes to an
 //! external verifier: `hash` is the 32-byte auth digest, `key_data` is the
@@ -8,10 +8,10 @@
 //! key and the signature. `key_data` is a commitment because OpenZeppelin
 //! caps external key data at 256 bytes (`MAX_EXTERNAL_KEY_SIZE`,
 //! `packages/accounts/src/smart_account/mod.rs:580` at `stellar-contracts`
-//! commit `8ee4b42`), and ML-DSA public keys are 1312 to 2592 bytes. This
-//! crate does not depend on `stellar-accounts`, so it matches the signatures
-//! of `Verifier::verify`, `canonicalize_key` and `batch_canonicalize_key`
-//! without implementing the trait.
+//! tag `v0.9.0-rc.1`, commit `1f88887`), and ML-DSA public keys are 1312 to
+//! 2592 bytes. This crate does not depend on `stellar-accounts`, so it
+//! matches the signatures of `Verifier::verify`, `canonicalize_key` and
+//! `batch_canonicalize_key` without implementing the trait.
 //! Verification runs in the host through the CAP-0087 functions of
 //! `soroban-sdk` 30, using the pure (non-pre-hashed) ML-DSA interface with the
 //! context [`CONTEXT`].
