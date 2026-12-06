@@ -12,7 +12,11 @@ Status: early development. Testnet only. Nothing here is audited.
 - `sig_data` is the XDR of a map `{ public_key, signature }`.
 - Signers sign the 32-byte auth digest with pure ML-DSA and the context `nido-mldsa-v1`. The context is not final.
 
-TypeScript packages for signing come next.
+`packages/core` (`@stellar-pq-kit/core`) creates ML-DSA keys, signs and verifies in TypeScript.
+
+`packages/formats` (`@stellar-pq-kit/formats`) has the nido-v1 profile: the context, `key_data` and `sig_data` this contract expects.
+
+The packages use `@noble/post-quantum`, which says it has not been independently audited and does not claim constant-time execution.
 
 ## Build and test
 
@@ -22,6 +26,14 @@ Needs Rust with the `wasm32v1-none` target and Stellar CLI 30 or newer.
     cargo test --locked -- --include-ignored
 
 On Windows: `powershell -ExecutionPolicy Bypass -File tools/test-wasm.ps1`.
+
+The TypeScript packages need Node.js 22.12 or newer.
+
+    npm ci
+    npm run build
+    npm test
+
+`npm run fixtures:kit` rewrites `fixtures/kit-fixtures.json`, which the contract tests read. CI fails when that file changes.
 
 ## Background
 

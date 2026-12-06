@@ -23,3 +23,18 @@ jobs:
       - uses: stellar/stellar-cli@v30.0.1
       - run: stellar contract build --locked
       - run: cargo test --locked -- --include-ignored
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # No dependency in package-lock.json has an install script.
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - run: npm run fixtures:kit
+      - run: git diff --exit-code fixtures/
