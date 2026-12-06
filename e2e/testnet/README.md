@@ -73,10 +73,10 @@ CPU instructions are `cpu_insn` from the `core_metrics` diagnostic event of the 
 
 | Scenario | Transaction | Result | CPU instructions | Declared instructions | Fee charged |
 | --- | --- | --- | --- | --- | --- |
-| `mldsa44` | `da5758289c200f0c6023ffc43b1a7a99dd8b1ca0d42186321011a0b95a5b30d0` | SUCCESS | 3595505 | 3777890 | 398096 |
-| `mldsa65` | `66d330d39eecec56e4c45dfc050d58a8233f50a2462e8efe08617fb23da7c9b8` | SUCCESS | 4699192 | 4925412 | 401780 |
-| `mldsa87` | `2064d8f80404957891a8cd94edc3fe378fd179764376472250d88c09dea67321` | SUCCESS | 6462421 | 6759015 | 406594 |
-| `hybrid` | `eb840271d55af5d445e7c6394aa25b045691890dac876c16d7bd51224a1384da` | SUCCESS | 5959877 | 6249551 | 586632 |
-| `negative` | `8d5169beeb6d4fd49c2749272a76aebf0926b419fdb4560fc43e0932ba626350` | FAILED | 4450457 | 4922797 | 21544 |
+| `mldsa44` | `ca3a12d5d2280b2d4825cd7f738f772fcfae1d31986624d616e43fad27d7e25f` | SUCCESS | 3591924 | 3775170 | 19648 |
+| `mldsa65` | `3811c8273abd0af5329abc8f10aeb418433e6ac1405c4bd796ee0f78830f6c8b` | SUCCESS | 4695661 | 4922797 | 23330 |
+| `mldsa87` | `4e09c54b19adc8f063b2731acd1de000dd48c4f561f39d39ed8881a83bd7212f` | SUCCESS | 6458790 | 6756295 | 28144 |
+| `hybrid` | `e51ea0d29326b345a2f5d4b8cd339ae2bd139e67143dfcfabd7068313328de41` | SUCCESS | 5953086 | 6244947 | 24486 |
+| `negative` | `dab67a5eb7c58c370e4ac9e4e20ab3be4d0946bb419bde420f380869617c6db5` | FAILED | 4450457 | 4922797 | 21544 |
 
 The negative transaction failed with `invoke_host_function` `trapped`. The diagnostic events show the host's `verify_sig_ml_dsa_65` failing with `Error(Crypto, InvalidInput)` and the message "failed verification", which traps the verifier's `verify` and the account's `__check_auth`, and the Stellar Asset Contract reports `Error(Auth, InvalidAction)`.

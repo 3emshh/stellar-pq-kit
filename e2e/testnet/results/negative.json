@@ -16,21 +16,21 @@
     "@noble/post-quantum": "0.7.1"
   },
   "run": {
-    "started_at": "2026-12-06T16:52:34.003Z",
+    "started_at": "2026-12-06T19:04:11.511Z",
     "sim_record": {
       "auth_mode": "record",
-      "latest_ledger": 6110460,
-      "min_resource_fee": "238644",
+      "latest_ledger": 6112039,
+      "min_resource_fee": "239368",
       "resources": {
         "instructions": 2023758,
         "disk_read_bytes": 144,
         "write_bytes": 440,
-        "resource_fee": "238644"
+        "resource_fee": "239368"
       }
     },
     "credentials_type": "sorobanCredentialsAddressV2",
     "auth": {
-      "expiration_ledger": 6110560,
+      "expiration_ledger": 6112139,
       "context_rule_ids": [
         0
       ],
@@ -44,7 +44,7 @@
     },
     "sim_enforce_valid": {
       "auth_mode": "enforce",
-      "latest_ledger": 6110460,
+      "latest_ledger": 6112039,
       "min_resource_fee": "29045",
       "resources": {
         "instructions": 4922797,
@@ -55,7 +55,7 @@
     },
     "sim_enforce_changed": {
       "auth_mode": "enforce",
-      "latest_ledger": 6110460,
+      "latest_ledger": 6112039,
       "error": "HostError: Error(Auth, InvalidAction)",
       "diagnostic_events": [
         {
@@ -81,7 +81,7 @@
             "__check_auth"
           ],
           "data": [
-            "eb50962fe4ad4731339b75ec8aa4c86d18e323c6857af0b9e632407ea1cad27d",
+            "71a568c2765bbeadbbea838fa2f3695e38b2dd04ad1ce8170f15d724549d9cee",
             {
               "context_rule_ids": [
                 0
@@ -116,7 +116,7 @@
             "verify"
           ],
           "data": [
-            "c6ce20d054d681b2b5f391e7e5dd48ea5c0297a061d9d5e8247eece320751f19",
+            "062902cd051eb86268380f5b312bf59b85633e74a27b31d3dafdb80d34c447aa",
             "c0bf6dfbe23bef6293b701780bdf0d3926e76c9a1f49a1e685e7f6fb83154ea3",
             "0000001100000001000000020000000f0000000a7075626c69635f6b65790000... (5332 bytes)"
           ],
@@ -189,7 +189,7 @@
             "contract call failed",
             "verify",
             [
-              "c6ce20d054d681b2b5f391e7e5dd48ea5c0297a061d9d5e8247eece320751f19",
+              "062902cd051eb86268380f5b312bf59b85633e74a27b31d3dafdb80d34c447aa",
               "c0bf6dfbe23bef6293b701780bdf0d3926e76c9a1f49a1e685e7f6fb83154ea3",
               "0000001100000001000000020000000f0000000a7075626c69635f6b65790000... (5332 bytes)"
             ]
@@ -261,9 +261,9 @@
     },
     "chain": {
       "send_status": "PENDING",
-      "hash": "8d5169beeb6d4fd49c2749272a76aebf0926b419fdb4560fc43e0932ba626350",
+      "hash": "dab67a5eb7c58c370e4ac9e4e20ab3be4d0946bb419bde420f380869617c6db5",
       "status": "FAILED",
-      "ledger": 6110461,
+      "ledger": 6112040,
       "result_code": "txFailed",
       "fee_charged": "21544",
       "charged_fees": {
@@ -299,7 +299,7 @@
         "emit_event_byte": "0",
         "cpu_insn": "4450457",
         "mem_byte": "2671055",
-        "invoke_time_nsecs": "1260590",
+        "invoke_time_nsecs": "1018048",
         "max_rw_key_byte": "40",
         "max_rw_data_byte": "144",
         "max_rw_code_byte": "0",
@@ -342,7 +342,7 @@
             "__check_auth"
           ],
           "data": [
-            "eb50962fe4ad4731339b75ec8aa4c86d18e323c6857af0b9e632407ea1cad27d",
+            "71a568c2765bbeadbbea838fa2f3695e38b2dd04ad1ce8170f15d724549d9cee",
             {
               "context_rule_ids": [
                 0
@@ -377,7 +377,7 @@
             "verify"
           ],
           "data": [
-            "c6ce20d054d681b2b5f391e7e5dd48ea5c0297a061d9d5e8247eece320751f19",
+            "062902cd051eb86268380f5b312bf59b85633e74a27b31d3dafdb80d34c447aa",
             "c0bf6dfbe23bef6293b701780bdf0d3926e76c9a1f49a1e685e7f6fb83154ea3",
             "0000001100000001000000020000000f0000000a7075626c69635f6b65790000... (5332 bytes)"
           ],
@@ -450,7 +450,7 @@
             "contract call failed",
             "verify",
             [
-              "c6ce20d054d681b2b5f391e7e5dd48ea5c0297a061d9d5e8247eece320751f19",
+              "062902cd051eb86268380f5b312bf59b85633e74a27b31d3dafdb80d34c447aa",
               "c0bf6dfbe23bef6293b701780bdf0d3926e76c9a1f49a1e685e7f6fb83154ea3",
               "0000001100000001000000020000000f0000000a7075626c69635f6b65790000... (5332 bytes)"
             ]

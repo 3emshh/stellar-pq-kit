@@ -16,21 +16,21 @@
     "@noble/post-quantum": "0.7.1"
   },
   "run": {
-    "started_at": "2026-12-06T16:52:01.620Z",
+    "started_at": "2026-12-06T19:04:00.998Z",
     "sim_record": {
       "auth_mode": "record",
-      "latest_ledger": 6110453,
-      "min_resource_fee": "238643",
+      "latest_ledger": 6112037,
+      "min_resource_fee": "239367",
       "resources": {
         "instructions": 2021366,
         "disk_read_bytes": 144,
         "write_bytes": 440,
-        "resource_fee": "238643"
+        "resource_fee": "239367"
       }
     },
     "credentials_type": "sorobanCredentialsAddressV2",
     "auth": {
-      "expiration_ledger": 6110553,
+      "expiration_ledger": 6112137,
       "context_rule_ids": [
         0
       ],
@@ -43,43 +43,43 @@
     },
     "sim_enforce": {
       "auth_mode": "enforce",
-      "latest_ledger": 6110453,
-      "min_resource_fee": "469500",
+      "latest_ledger": 6112037,
+      "min_resource_fee": "34283",
       "resources": {
-        "instructions": 6759015,
+        "instructions": 6756295,
         "disk_read_bytes": 144,
         "write_bytes": 440,
-        "resource_fee": "469500"
+        "resource_fee": "34283"
       }
     },
     "envelope": {
       "size_bytes": 8664,
-      "fee": "469600"
+      "fee": "34383"
     },
     "chain": {
       "send_status": "PENDING",
-      "hash": "2064d8f80404957891a8cd94edc3fe378fd179764376472250d88c09dea67321",
+      "hash": "4e09c54b19adc8f063b2731acd1de000dd48c4f561f39d39ed8881a83bd7212f",
       "status": "SUCCESS",
-      "ledger": 6110454,
+      "ledger": 6112038,
       "result_code": "txSuccess",
-      "fee_charged": "406594",
+      "fee_charged": "28144",
       "charged_fees": {
         "declared": {
-          "max": "469600",
-          "resource": "469500",
+          "max": "34383",
+          "resource": "34283",
           "inclusion": "100"
         },
         "charged": {
-          "total": "406594",
+          "total": "28144",
           "inclusion": "100",
           "resource": {
-            "total": "406494",
-            "nonRefundable": "26259",
-            "refundable": "380235",
-            "rent": "379766"
+            "total": "28044",
+            "nonRefundable": "26258",
+            "refundable": "1786",
+            "rent": "1317"
           }
         },
-        "refunded": "63006"
+        "refunded": "6239"
       },
       "core_metrics": {
         "read_entry": "10",
@@ -94,9 +94,9 @@
         "write_code_byte": "0",
         "emit_event": "1",
         "emit_event_byte": "192",
-        "cpu_insn": "6462421",
-        "mem_byte": "2720865",
-        "invoke_time_nsecs": "1676751",
+        "cpu_insn": "6458790",
+        "mem_byte": "2719473",
+        "invoke_time_nsecs": "1644312",
         "max_rw_key_byte": "112",
         "max_rw_data_byte": "224",
         "max_rw_code_byte": "0",
