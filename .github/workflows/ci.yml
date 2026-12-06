@@ -37,4 +37,5 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run fixtures:kit
+      - run: npm run fixtures:oz-digest
       - run: git diff --exit-code fixtures/

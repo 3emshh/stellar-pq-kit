@@ -71,13 +71,14 @@
 //! The `verify` tests, the `canonicalize_key` and `batch_canonicalize_key`
 //! tests, the noble and kit fixture tests and the Wycheproof run each exist
 //! twice, as `native::<name>` and `wasm::<name>`. The two kit fixture tests
-//! that do not call the contract run once. The cost measurement has
-//! `verify_cost_native` and `verify_cost_wasm`. The wasm tests are opt-in:
-//! they are ignored by default. Run them with `tools/test-wasm.ps1`, which
-//! builds the release wasm with `stellar contract build --locked` and then
-//! runs `cargo test --locked -- --include-ignored`. The wasm tests also
-//! panic when the wasm is older than any file under `src/`, any workspace
-//! `Cargo.toml` or `Cargo.lock`. That file-time check is only a safety net.
+//! and the OpenZeppelin digest test do not call the contract and run once.
+//! The cost measurement has `verify_cost_native` and `verify_cost_wasm`. The
+//! wasm tests are opt-in: they are ignored by default. Run them with
+//! `tools/test-wasm.ps1`, which builds the release wasm with
+//! `stellar contract build --locked` and then runs
+//! `cargo test --locked -- --include-ignored`. The wasm tests also panic when
+//! the wasm is older than any file under `src/`, any workspace `Cargo.toml`
+//! or `Cargo.lock`. That file-time check is only a safety net.
 #![no_std]
 
 use soroban_sdk::{

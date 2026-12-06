@@ -2,6 +2,7 @@ mod budget;
 mod canonicalize;
 mod kit;
 mod noble;
+mod oz_digest;
 mod verify;
 mod wycheproof;
 
