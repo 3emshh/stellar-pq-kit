@@ -5,6 +5,7 @@
   "auth_digest_scheme": "preimage-v1",
   "cases": [
     {
+      "credentials": "address",
       "account": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
       "context_rule_ids": [
         0
@@ -15,6 +16,7 @@
       "auth_digest": "b8198d1655ba833598a4f178930e162b92b124da64ea4236a7a2b0738e1d52ea"
     },
     {
+      "credentials": "address",
       "account": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
       "context_rule_ids": [
         1,
@@ -27,6 +29,7 @@
       "auth_digest": "2752e2e594d6fdb4d69c44cb610f1384a2d94728e9e3e239b19068f234b3d48e"
     },
     {
+      "credentials": "address",
       "account": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
       "context_rule_ids": [
         4294967295
@@ -37,6 +40,7 @@
       "auth_digest": "8566a29378b165fe59ae250bd77a83d38ddafc41a4a9be0cc1b53af47bd5edac"
     },
     {
+      "credentials": "address",
       "account": "CADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQP5KR",
       "context_rule_ids": [],
       "expiration": 1,
@@ -45,6 +49,7 @@
       "auth_digest": "87fa4f429b63f27653f9e242f593690c344aa77b1ab299c8bbce4d8e5cb54ab1"
     },
     {
+      "credentials": "address",
       "account": "CAEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQTD2L",
       "context_rule_ids": [
         3,
@@ -56,6 +61,29 @@
       "entry": "AAAAAQAAAAEJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQAAAAAAAAAEAAAAAAAAAAEAAAAAAAAAAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAACHRyYW5zZmVyAAAAAwAAABIAAAABCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkAAAASAAAAAQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAAAACgAAAAAAAAAAAAAAAAAAACoAAAAA",
       "signature_payload": "3f5e55cfd72e76ba80d29d77b4c96e95ce13e18cd86edcab73460d4493fccc4a",
       "auth_digest": "a5bc409a3c01636b1004ee9f1ffaa5869ee3d5b9aaffefa966fd744338d43749"
+    },
+    {
+      "credentials": "address_v2",
+      "account": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
+      "context_rule_ids": [
+        0
+      ],
+      "expiration": 1000,
+      "entry": "AAAAAgAAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAACHRyYW5zZmVyAAAAAwAAABIAAAABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAASAAAAAQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAAAACgAAAAAAAAAAAAAAAAAAA+gAAAAA",
+      "signature_payload": "fb8ad4639fca8885aee63634e87a411a364c6883f5824ab227084d2087a6b55d",
+      "auth_digest": "86f91fd9a87e8db0bf743748cbc18de76c91ecb7cf5b932f0187fbf69fee53f3"
+    },
+    {
+      "credentials": "address_v2",
+      "account": "CAEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQTD2L",
+      "context_rule_ids": [
+        2,
+        1
+      ],
+      "expiration": 4294967295,
+      "entry": "AAAAAgAAAAEJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCf/////////7AAAAAAAAAAEAAAAAAAAAAQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAACHRyYW5zZmVyAAAAAwAAABIAAAABCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkAAAASAAAAAQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAAAACgAAAAAAAAAAAAAAAAAAAAcAAAAA",
+      "signature_payload": "3940b7d439607d482c18afc3a45317398cff001fd1da62b5c6d3edf390135fd2",
+      "auth_digest": "271cd517ccb2880da98079fd5ad31edfe74844deecb8cedc81cb06f28ab72f55"
     }
   ]
 }

@@ -1,7 +1,10 @@
-// Writes fixtures/oz-digest-fixtures.json: the preimage-v1 auth digest that
-// smart-account-kit computes for several smart account auth entries, for the
-// Rust test in contracts/ml-dsa-verifier/src/test/oz_digest.rs, which
-// recomputes it from OpenZeppelin's AuthDigestPreimage struct.
+// Writes fixtures/oz-digest-fixtures.json: the signature payload and the
+// preimage-v1 auth digest that smart-account-kit computes for several smart
+// account auth entries, with V1 (`address`) and V2 (`address_v2`) address
+// credentials, for the Rust test in
+// contracts/ml-dsa-verifier/src/test/oz_digest.rs, which recomputes the
+// signature payload from the entry as the Soroban host does and the digest
+// from OpenZeppelin's AuthDigestPreimage struct.
 //
 // Usage, from the repository root: npm ci && npm run fixtures:oz-digest
 
@@ -19,10 +22,15 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 const contract = (byte) => StrKey.encodeContract(new Uint8Array(32).fill(byte));
 const scAddress = (address) => Address.fromString(address).toScAddress();
 
+const CREDENTIALS = {
+  address: (c) => xdr.SorobanCredentials.sorobanCredentialsAddress(c),
+  address_v2: (c) => xdr.SorobanCredentials.sorobanCredentialsAddressV2(c),
+};
+
 /** An auth entry for `account` with `token.transfer(account, recipient, amount)` as the root. */
-function transferEntry(account, nonce, amount) {
+function transferEntry(credentials, account, nonce, amount) {
   return new xdr.SorobanAuthorizationEntry({
-    credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(
+    credentials: CREDENTIALS[credentials](
       new xdr.SorobanAddressCredentials({
         address: scAddress(account),
         nonce,
@@ -47,16 +55,22 @@ function transferEntry(account, nonce, amount) {
   });
 }
 
+const V1 = 'address';
+const V2 = 'address_v2';
 const cases = [
-  { account: contract(1), nonce: 1n, amount: 1000n, expiration: 1000, contextRuleIds: [0] },
-  { account: contract(1), nonce: 1n, amount: 1000n, expiration: 1000, contextRuleIds: [1, 5, 7] },
-  { account: contract(1), nonce: 2n, amount: 5n, expiration: 4294967295, contextRuleIds: [4294967295] },
-  { account: contract(7), nonce: -3n, amount: 1n, expiration: 1, contextRuleIds: [] },
-  { account: contract(9), nonce: 4n, amount: 42n, expiration: 123456, contextRuleIds: [3, 3, 0, 2] },
-].map(({ account, nonce, amount, expiration, contextRuleIds }) => {
-  const entry = transferEntry(account, nonce, amount);
+  { credentials: V1, account: contract(1), nonce: 1n, amount: 1000n, expiration: 1000, contextRuleIds: [0] },
+  { credentials: V1, account: contract(1), nonce: 1n, amount: 1000n, expiration: 1000, contextRuleIds: [1, 5, 7] },
+  { credentials: V1, account: contract(1), nonce: 2n, amount: 5n, expiration: 4294967295, contextRuleIds: [4294967295] },
+  { credentials: V1, account: contract(7), nonce: -3n, amount: 1n, expiration: 1, contextRuleIds: [] },
+  { credentials: V1, account: contract(9), nonce: 4n, amount: 42n, expiration: 123456, contextRuleIds: [3, 3, 0, 2] },
+  // The first case again with V2 credentials, whose preimage adds the address.
+  { credentials: V2, account: contract(1), nonce: 1n, amount: 1000n, expiration: 1000, contextRuleIds: [0] },
+  { credentials: V2, account: contract(9), nonce: -5n, amount: 7n, expiration: 4294967295, contextRuleIds: [2, 1] },
+].map(({ credentials, account, nonce, amount, expiration, contextRuleIds }) => {
+  const entry = transferEntry(credentials, account, nonce, amount);
   const digest = computeEntryAuthDigest(Networks.TESTNET, entry, expiration, contextRuleIds, 'preimage-v1');
   return {
+    credentials,
     account,
     context_rule_ids: contextRuleIds,
     expiration,
